@@ -2233,7 +2233,7 @@ class AltholicApp:
                 7: {1: "Necklace", 2: "Ring"},
             }
             w_traits = {1: "Powered", 2: "Charged", 3: "Precise", 4: "Infused", 5: "Defending", 6: "Training", 7: "Sharpened", 8: "Decisive", 9: "Nirnhoned"}
-            a_traits = {1: "Sturdy", 2: "Impenetrable", 3: "Reinforced", 4: "Well-Fitted", 5: "Training", 6: "Infused", 7: "Prosperous/Invig", 8: "Divines", 9: "Nirnhoned"}
+            a_traits = {1: "Sturdy", 2: "Impenetrable", 3: "Reinforced", 4: "Well-Fitted", 5: "Training", 6: "Infused", 7: "Invigorating", 8: "Divines", 9: "Nirnhoned"}
             j_traits = {1: "Arcane", 2: "Healthy", 3: "Robust", 4: "Triune", 5: "Infused", 6: "Protective", 7: "Swift", 8: "Harmony", 9: "Bloodthirsty"}
             max_map = {1: 126, 2: 126, 6: 54, 7: 18}
             done_blk = research.get("done", {}) if isinstance(research.get("done"), dict) else {}
