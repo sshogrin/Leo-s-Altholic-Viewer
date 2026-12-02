@@ -1078,21 +1078,23 @@ class AltholicApp:
         self.combat_text = self.create_uniform_text_tab(
             parent, cols, list((175, 195, 195, 165, 195, 185, 130)), line_spacing=4
         )
-        # Class skill line colors + Gold for Class Mastery
-        self.combat_text.tag_configure("cls_dk", foreground="#ff8c1a", font=("Segoe UI", 9, "bold"))     # Dragonknight: Orange
-        self.combat_text.tag_configure("cls_warden", foreground="#4da6ff", font=("Segoe UI", 9, "bold")) # Warden: Blue
-        self.combat_text.tag_configure("cls_nb", foreground="#ff4d4d", font=("Segoe UI", 9, "bold"))     # Nightblade: Red
-        self.combat_text.tag_configure("cls_sorc", foreground="#b366ff", font=("Segoe UI", 9, "bold"))   # Sorcerer: Purple
-        self.combat_text.tag_configure("cls_arc", foreground="#4dff88", font=("Segoe UI", 9, "bold"))    # Arcanist: Green
-        self.combat_text.tag_configure("cls_temp", foreground="#ffd700", font=("Segoe UI", 9, "bold"))   # Templar: Yellow
-        self.combat_text.tag_configure("cls_necro", foreground="#33ffff", font=("Segoe UI", 9, "bold"))  # Necromancer: Cyan
-        self.combat_text.tag_configure("cls_mastery", foreground="#d4af37", font=("Segoe UI", 9, "bold"))# Class Mastery: Gold
+        # Class skill line colors + 3-state Class Mastery colors
+        self.combat_text.tag_configure("cls_dk", foreground="#ff8c1a", font=("Segoe UI", 9, "bold"))         # Dragonknight: Orange
+        self.combat_text.tag_configure("cls_warden", foreground="#4da6ff", font=("Segoe UI", 9, "bold"))     # Warden: Blue
+        self.combat_text.tag_configure("cls_nb", foreground="#ff4d4d", font=("Segoe UI", 9, "bold"))         # Nightblade: Red
+        self.combat_text.tag_configure("cls_sorc", foreground="#b366ff", font=("Segoe UI", 9, "bold"))       # Sorcerer: Purple
+        self.combat_text.tag_configure("cls_arc", foreground="#4dff88", font=("Segoe UI", 9, "bold"))        # Arcanist: Green
+        self.combat_text.tag_configure("cls_temp", foreground="#ffd700", font=("Segoe UI", 9, "bold"))       # Templar: Yellow
+        self.combat_text.tag_configure("cls_necro", foreground="#33ffff", font=("Segoe UI", 9, "bold"))      # Necromancer: Cyan
+        self.combat_text.tag_configure("cls_mastery", foreground="#d4af37", font=("Segoe UI", 9, "bold"))     # Class Mastery Active: Gold
+        self.combat_text.tag_configure("cls_mastery_sub", foreground="#ffffff", font=("Segoe UI", 9, "bold")) # Class Mastery Subclassed: White
+        self.combat_text.tag_configure("cls_mastery_locked", foreground="#6e6e6e", font=("Segoe UI", 9, "normal")) # Class Mastery Locked: Grey
         # Antiquarian Insight passive rank colors (1=Green, 2=Blue, 3=Purple, 4=Yellow, 5=Orange)
-        self.combat_text.tag_configure("antiq_1", foreground="#4dff88", font=("Segoe UI", 9, "bold"))  # 1 pt: Green
-        self.combat_text.tag_configure("antiq_2", foreground="#4da6ff", font=("Segoe UI", 9, "bold"))  # 2 pts: Blue
-        self.combat_text.tag_configure("antiq_3", foreground="#b366ff", font=("Segoe UI", 9, "bold"))  # 3 pts: Purple
-        self.combat_text.tag_configure("antiq_4", foreground="#ffd700", font=("Segoe UI", 9, "bold"))  # 4 pts: Yellow
-        self.combat_text.tag_configure("antiq_5", foreground="#ff8c1a", font=("Segoe UI", 9, "bold"))  # 5 pts: Orange
+        self.combat_text.tag_configure("antiq_1", foreground="#4dff88", font=("Segoe UI", 9, "bold"))      # 1 pt: Green
+        self.combat_text.tag_configure("antiq_2", foreground="#4da6ff", font=("Segoe UI", 9, "bold"))      # 2 pts: Blue
+        self.combat_text.tag_configure("antiq_3", foreground="#b366ff", font=("Segoe UI", 9, "bold"))      # 3 pts: Purple
+        self.combat_text.tag_configure("antiq_4", foreground="#ffd700", font=("Segoe UI", 9, "bold"))      # 4 pts: Yellow
+        self.combat_text.tag_configure("antiq_5", foreground="#ff8c1a", font=("Segoe UI", 9, "bold"))      # 5 pts: Orange
         # Rank number color tags
         self.combat_text.tag_configure("rk_green", foreground="#4dff88", font=("Segoe UI", 9, "bold"))
         self.combat_text.tag_configure("rk_blue", foreground="#4da6ff", font=("Segoe UI", 9, "bold"))
@@ -1102,7 +1104,6 @@ class AltholicApp:
     def populate_combat_text(self, combat_rows):
         self.combat_text.config(state="normal")
         self.combat_text.delete("1.0", "end")
-        # self.combat_text.insert("end", "\t".join(self.combat_cols) + "\n", ("header",))
 
         skill_class_tag = {
             # Dragonknight (Orange)
@@ -1121,14 +1122,31 @@ class AltholicApp:
             "grave lord": "cls_necro", "bone tyrant": "cls_necro", "living death": "cls_necro",
         }
 
+        base_class_map = {
+            "ardent flame": "dk", "draconic power": "dk", "earthen heart": "dk",
+            "animal companions": "warden", "green balance": "warden", "winter's embrace": "warden",
+            "assassination": "nb", "shadow": "nb", "siphoning": "nb",
+            "dark magic": "sorc", "daedric summoning": "sorc", "storm calling": "sorc",
+            "herald of the tome": "arc", "soldier of apocrypha": "arc", "curative runeforms": "arc",
+            "aedric spear": "temp", "dawn's wrath": "temp", "restoring light": "temp",
+            "grave lord": "necro", "bone tyrant": "necro", "living death": "necro",
+        }
+
+        base_class_groups = [
+            {"ardent flame", "draconic power", "earthen heart"},                  # Dragonknight
+            {"animal companions", "green balance", "winter's embrace"},           # Warden
+            {"assassination", "shadow", "siphoning"},                             # Nightblade
+            {"dark magic", "daedric summoning", "storm calling"},                 # Sorcerer
+            {"herald of the tome", "soldier of apocrypha", "curative runeforms"}, # Arcanist
+            {"aedric spear", "dawn's wrath", "restoring light"},                  # Templar
+            {"grave lord", "bone tyrant", "living death"},                        # Necromancer
+        ]
+
         # Map non-50 skill lines to their true max rank (everything else defaults to 50)
         max_rank_map = {
-            # Max 20
             "legerdemain": 20,
-            # Max 12
             "thieves guild": 12,
             "dark brotherhood": 12,
-            # Max 10
             "fighters guild": 10,
             "mages guild": 10,
             "undaunted": 10,
@@ -1140,7 +1158,6 @@ class AltholicApp:
             "emperor": 10,
             "assault": 10,
             "support": 10,
-            # Max 6
             "soul magic": 6,
         }
 
@@ -1151,12 +1168,12 @@ class AltholicApp:
             r = int(digits)
             if r <= 0:
                 return None
-            
+
             low = skill_name.strip().lower()
             if "mastery" in low:
                 return "cls_mastery"
 
-            cap = max_rank_map.get(skill_name.strip().lower(), 50)
+            cap = max_rank_map.get(low, 50)
 
             if cap == 50:
                 if r >= 50: return "rk_green"
@@ -1189,9 +1206,56 @@ class AltholicApp:
             alliance_tag = self.get_alliance_tag_from_row(row)
             antiq_rank = row.get("antiq_rank", 0)
 
+            # Inspect all saved class lines for this character
+            class_ranks = {}
+            detected_classes = set()
+            for sname, srank in row["class"]:
+                low = sname.strip().lower()
+                digits = "".join(ch for ch in str(srank) if ch.isdigit())
+                class_ranks[low] = int(digits) if digits else 0
+                if low in base_class_map:
+                    detected_classes.add(base_class_map[low])
+
+            # Subclassed if saved class lines span 2+ different classes
+            is_subclassed = len(detected_classes) > 1
+
+            # Check if all 3 native lines of a base class are Rank 50
+            pure_class_50 = any(
+                all(class_ranks.get(line, 0) >= 50 for line in group)
+                for group in base_class_groups
+            )
+
+            # Pure-class characters MUST have all 3 native lines at 50;
+            # Subclassed characters use the saved Lua unlocked flag (fallback to pure_class_50)
+            if is_subclassed:
+                has_class_mastery = bool(row.get("mastery_unlocked")) if row.get("mastery_unlocked") is not None else pure_class_50
+            else:
+                has_class_mastery = pure_class_50
+
+            # Class Mastery is only active when unlocked AND not subclassed
+            is_mastery_active = has_class_mastery and not is_subclassed
+
+            if not has_class_mastery:
+                mastery_tag = "cls_mastery_locked"
+            elif not is_mastery_active:
+                mastery_tag = "cls_mastery_sub"
+            else:
+                mastery_tag = "cls_mastery"
+
+            class_entries = []
+            for sname, srank in row["class"]:
+                if "mastery" in sname.strip().lower():
+                    if not has_class_mastery:
+                        prefix = " " if str(srank).startswith(" ") else ""
+                        class_entries.append((sname, f"{prefix}(-)"))
+                    else:
+                        class_entries.append((sname, srank))
+                else:
+                    class_entries.append((sname, srank))
+
             cols_data = [
                 [(row["name"], "")],
-                row["class"],
+                class_entries,
                 row["weapon"],
                 row["armor"],
                 row["guild"],
@@ -1205,17 +1269,18 @@ class AltholicApp:
                     sep = "\n" if col_i == 6 else "\t"
                     if line_i < len(cols_data[col_i]):
                         sname, srank = cols_data[col_i][line_i]
+                        low = sname.strip().lower()
+                        is_mastery = (col_i == 1 and "mastery" in low)
 
                         # 0. Character Name column gets alliance color
                         if col_i == 0:
                             name_tags = (row_tag, alliance_tag) if alliance_tag else (row_tag,)
-                        # 1. Skill Name color (Class column gets class/mastery colors)
+                        # 1. Skill Name color
                         elif col_i == 1:
-                            low = sname.strip().lower()
-                            c_tag = "cls_mastery" if "mastery" in low else skill_class_tag.get(low)
+                            c_tag = mastery_tag if is_mastery else skill_class_tag.get(low)
                             name_tags = (row_tag, c_tag) if c_tag else (row_tag,)
                         # 5. World column: Scrying & Excavation colored by Antiquarian Insight rank (1-5)
-                        elif col_i == 5 and sname.strip().lower() in ("scrying", "excavation") and 1 <= antiq_rank <= 5:
+                        elif col_i == 5 and low in ("scrying", "excavation") and 1 <= antiq_rank <= 5:
                             name_tags = (row_tag, f"antiq_{antiq_rank}")
                         else:
                             name_tags = (row_tag,)
@@ -1224,7 +1289,7 @@ class AltholicApp:
 
                         # 2. Rank Number color (Columns 1-6)
                         if col_i >= 1 and srank:
-                            rk_tag = get_rank_color_tag(sname, srank)
+                            rk_tag = mastery_tag if is_mastery else get_rank_color_tag(sname, srank)
                             rank_tags = (row_tag, rk_tag) if rk_tag else (row_tag,)
                             self.combat_text.insert("end", srank + sep, rank_tags)
                         else:
@@ -2115,6 +2180,8 @@ class AltholicApp:
                     "herald of the tome": 1, "soldier of apocrypha": 2, "curative runeforms": 3,
                 }
                 entries = []
+                mastery_unlocked = None
+                mastery_active = None
                 cd = skills.get("class", {})
                 if isinstance(cd, dict):
                     for idx_key, li in cd.items():
@@ -2124,13 +2191,17 @@ class AltholicApp:
                             low = sname.strip().lower()
                             if "mastery" in low:
                                 order = 4
+                                if "unlocked" in li:
+                                    mastery_unlocked = bool(li["unlocked"])
+                                if "active" in li:
+                                    mastery_active = bool(li["active"])
                             elif low in class_order:
                                 order = class_order[low]
                             else:
                                 order = int(idx_key) if str(idx_key).isdigit() else 3
                             entries.append((order, sname, f" ({srank})"))
                 entries.sort(key=lambda x: (x[0], x[1]))
-                return [(x[1], x[2]) for x in entries] if entries else [("-", "")]
+                return ([(x[1], x[2]) for x in entries] if entries else [("-", "")]), mastery_unlocked, mastery_active
 
             def fmt_world_list():
                 world_order = {
@@ -2182,13 +2253,16 @@ class AltholicApp:
                             ranks[li["name"]] = li.get("rank", 0)
                 return [(k, f" ({v})") for k, v in ranks.items()]
 
+            class_entries, mastery_unlocked, mastery_active = fmt_class_list()
             world_entries, antiq_rank = fmt_world_list()
             ava_key = "alliance" if isinstance(skills.get("alliance"), dict) else "ava"
             alliance_data = bio.get("alliance")
             self.char_alliances[name] = alliance_data.get("id") if isinstance(alliance_data, dict) else alliance_data
             combat_rows.append({
                 "name": name,
-                "class": fmt_class_list(),
+                "class": class_entries,
+                "mastery_unlocked": mastery_unlocked,
+                "mastery_active": mastery_active,
                 "weapon": fmt_fixed_list("weapon", ["Two Handed", "One Hand and Shield", "Dual Wield", "Bow", "Destruction Staff", "Restoration Staff"]),
                 "armor": fmt_fixed_list("armor", ["Light Armor", "Medium Armor", "Heavy Armor"]),
                 "guild": fmt_fixed_list("guild", ["Fighters Guild", "Mages Guild", "Undaunted", "Psijic Order", "Thieves Guild", "Dark Brotherhood"]),
